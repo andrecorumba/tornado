@@ -1,8 +1,7 @@
 // Estado do mundo em função do tempo. Tudo aqui é função pura de t.
 // Mundo: x para a direita, y para cima, z para a frente (metros). Eixo da pista em x = 0.
 #pragma once
-#include <initializer_list>
-#include "math.hpp"
+#include "core.hpp"
 
 constexpr double DURATION = 48.0;
 constexpr int FPS = 30;
@@ -12,30 +11,6 @@ constexpr float CRACK_TIME = 36.05f;
 constexpr float HAIL_START = 40.0f;
 constexpr float CLOUD_BASE = 540.f;
 constexpr float POLE_X = 8.6f, POLE_STEP = 44.f;
-
-struct Key { float t, v; };
-inline float curve(float t, std::initializer_list<Key> k) {  // smoothstep entre chaves
-    auto a = k.begin();
-    if (t <= a->t) return a->v;
-    for (auto b = a + 1; b != k.end(); a = b++)
-        if (t < b->t) return mix(a->v, b->v, smooth(a->t, b->t, t));
-    return a->v;
-}
-inline float spline(float t, std::initializer_list<Key> k) {  // Hermite com tangentes finitas
-    const Key* p = k.begin();
-    int n = int(k.size());
-    if (t <= p[0].t) return p[0].v;
-    if (t >= p[n - 1].t) return p[n - 1].v;
-    int i = 0;
-    while (t >= p[i + 1].t) i++;
-    auto tan = [&](int j) {
-        int a = std::max(j - 1, 0), b = std::min(j + 1, n - 1);
-        return (p[b].v - p[a].v) / (p[b].t - p[a].t);
-    };
-    float h = p[i + 1].t - p[i].t, s = (t - p[i].t) / h, s2 = s * s, s3 = s2 * s;
-    return p[i].v * (2 * s3 - 3 * s2 + 1) + tan(i) * h * (s3 - 2 * s2 + s) + p[i + 1].v * (3 * s2 - 2 * s3) +
-           tan(i + 1) * h * (s3 - s2);
-}
 
 // ---------------- carro ----------------
 inline float speedKmh(float t) {
@@ -164,18 +139,6 @@ inline float poleTilt(int i, float t) {  // radianos
 }
 
 // ---------------- estado consolidado por quadro ----------------
-struct Camera {
-    vec3 pos, R, U, F;
-    float f, cx, cy;
-    vec3 ray(float px, float py) const { return normalize(R * ((px - cx) / f) + U * ((cy - py) / f) + F); }
-    bool project(vec3 P, vec2& s, float& z) const {
-        vec3 v = P - pos;
-        z = dot(v, F);
-        if (z < .15f) return false;
-        s = {cx + f * dot(v, R) / z, cy - f * dot(v, U) / z};
-        return true;
-    }
-};
 struct Light { vec3 pos, col; float range2; bool cloud; };  // col já inclui a intensidade
 struct FrameState {
     int frame, W, H;

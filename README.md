@@ -13,3 +13,16 @@ Opções do executável: `--out`, `--scale 0.5`, `--from s`, `--to s`, `--frame 
 
 O roteiro (velocidade, chuva, caminho do tornado, raios, queda dos postes) fica em `src/timeline.hpp`.
 Requer macOS/arm64 com clang e `ffmpeg` no PATH (ou `FFMPEG=/caminho/ffmpeg`).
+
+## Segunda cena: câmera de segurança em Corumbá-MS
+
+Um tornado cruza o rio Paraguai ao pôr do sol e derruba a ponte de captação de água (54 s). A ponte foi
+modelada a partir de `ponte-corumba.jpg`; a foto não é usada no render. É ficção, e o vídeo traz a marca
+"SIMULACAO CGI" na tela.
+
+    make corumba-video           # out/corumba_cftv.mp4
+    make corumba-preview         # meia resolução
+    make corumba-still T=34      # um quadro, out/corumba_34.png
+
+O código fica em `corumba/` (roteiro em `corumba/cena.hpp`) e reaproveita de `src/` o núcleo comum:
+`core.hpp`, `raster.cpp`, `osd.cpp`, `math.hpp` e `dsp.hpp`.

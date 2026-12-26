@@ -3,7 +3,7 @@
 #include <condition_variable>
 #include <mutex>
 #include <thread>
-#include "render.hpp"
+#include "core.hpp"
 
 // ---------------------------------------------------------------- threads
 namespace {
